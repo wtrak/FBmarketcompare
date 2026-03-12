@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marketplace Car Deal Checker</title>
+
+<style>
+
+body{
+font-family:Arial, Helvetica, sans-serif;
+background:#0f172a;
+color:#e5e7eb;
+margin:0;
+padding:30px;
+}
+
+.container{
+max-width:1100px;
+margin:auto;
+}
+
+h1{
+margin-top:0;
+}
+
+.card{
+background:#111827;
+padding:20px;
+border-radius:12px;
+margin-bottom:20px;
+border:1px solid #374151;
+}
+
+label{
+display:block;
+margin-top:10px;
+font-size:13px;
+}
+
+input, textarea, select{
+width:100%;
+padding:10px;
+margin-top:5px;
+border-radius:6px;
+border:1px solid #374151;
+background:#0b1220;
+color:white;
+}
+
+textarea{
+min-height:140px;
+}
+
+button{
+margin-top:15px;
+padding:10px 14px;
+background:#38bdf8;
+border:none;
+border-radius:6px;
+cursor:pointer;
+font-weight:bold;
+}
+
+.score{
+font-size:50px;
+font-weight:bold;
+margin-top:10px;
+}
+
+.good{color:#22c55e;}
+.ok{color:#f59e0b;}
+.bad{color:#ef4444;}
+
+.links a{
+display:inline-block;
+margin:5px;
+padding:6px 10px;
+border:1px solid #38bdf8;
+border-radius:6px;
+color:#38bdf8;
+text-decoration:none;
+}
+
+</style>
+</head>
+
+
+<body>
+
+<div class="container">
+
+<h1>Facebook Marketplace Car Deal Checker</h1>
+
+<div class="card">
+
+<h2>Paste Listing</h2>
+
+<label>Listing Description</label>
+<textarea id="listingText"></textarea>
+
+<label>Asking Price ($)</label>
+<input id="price">
+
+<label>Mileage</label>
+<input id="mileage">
+
+<label>Condition</label>
+<select id="condition">
+<option value="excellent">Excellent</option>
+<option value="good">Good</option>
+<option value="fair">Fair</option>
+<option value="salvage">Salvage</option>
+</select>
+
+<button onclick="parseListing()">Parse Listing</button>
+
+</div>
+
+
+<div class="card">
+
+<h2>Benchmark Prices</h2>
+
+<label>Kelley Blue Book</label>
+<input id="kbb">
+
+<label>Edmunds</label>
+<input id="edmunds">
+
+<label>Other Value</label>
+<input id="other">
+
+<button onclick="rateDeal()">Rate Deal</button>
+
+</div>
+
+
+<div class="card">
+
+<h2>Deal Score</h2>
+
+<div id="score" class="score">--</div>
+
+<div id="summary"></div>
+
+</div>
+
+
+<div class="card">
+
+<h2>Research Links</h2>
+
+<div class="links" id="links"></div>
+
+</div>
+
+</div>
+
+
+<script>
+
+function parseListing(){
+
+let text=document.getElementById("listingText").value
+
+let year=text.match(/\b(19|20)\d{2}\b/)
+let mileage=text.match(/(\d{2,3})k/i)
+
+if(mileage){
+document.getElementById("mileage").value=mileage[1]*1000
+}
+
+}
+
+function avg(vals){
+
+let arr=vals.filter(v=>v>0)
+
+if(arr.length==0) return null
+
+return arr.reduce((a,b)=>a+b)/arr.length
+
+}
+
+function rateDeal(){
+
+let price=Number(document.getElementById("price").value)
+
+let mileage=Number(document.getElementById("mileage").value)
+
+let condition=document.getElementById("condition").value
+
+let kbb=Number(document.getElementById("kbb").value)
+let edmunds=Number(document.getElementById("edmunds").value)
+let other=Number(document.getElementById("other").value)
+
+let benchmark=avg([kbb,edmunds,other])
+
+if(!benchmark){
+alert("Enter at least one benchmark price")
+return
+}
+
+let adjustment=0
+
+if(condition=="excellent") adjustment+=benchmark*0.04
+if(condition=="fair") adjustment-=benchmark*0.08
+if(condition=="salvage") adjustment-=benchmark*0.25
+
+let fairValue=Math.round(benchmark+adjustment)
+
+let diff=price-fairValue
+
+let pct=diff/fairValue
+
+let score=50
+
+if(pct<-0.15) score=95
+else if(pct<-0.08) score=85
+else if(pct<0.03) score=70
+else if(pct<0.10) score=45
+else score=25
+
+let scoreEl=document.getElementById("score")
+
+scoreEl.innerText=score
+
+scoreEl.className="score"
+
+if(score>=80) scoreEl.classList.add("good")
+else if(score>=60) scoreEl.classList.add("ok")
+else scoreEl.classList.add("bad")
+
+let summary=document.getElementById("summary")
+
+if(diff<0){
+summary.innerText="About "+Math.round((1-price/fairValue)*100)+"% under fair value"
+}else{
+summary.innerText="About "+Math.round((price/fairValue-1)*100)+"% overpriced"
+}
+
+}
+
+</script>
+
+
+</body>
+</html>
