@@ -160,16 +160,98 @@ text-decoration:none;
 
 <script>
 
+const makes = [
+"Acura","Audi","BMW","Buick","Cadillac","Chevrolet","Chrysler","Dodge","Ford",
+"GMC","Honda","Hyundai","Infiniti","Jeep","Kia","Lexus","Lincoln","Mazda",
+"Mercedes","Mitsubishi","Nissan","Subaru","Tesla","Toyota","Volkswagen","Volvo"
+]
+
 function parseListing(){
 
 let text=document.getElementById("listingText").value
 
-let year=text.match(/\b(19|20)\d{2}\b/)
-let mileage=text.match(/(\d{2,3})k/i)
-
-if(mileage){
-document.getElementById("mileage").value=mileage[1]*1000
+if(!text){
+alert("Paste the listing description first")
+return
 }
+
+let lower=text.toLowerCase()
+
+/* YEAR */
+
+let yearMatch=text.match(/\b(19|20)\d{2}\b/)
+
+if(yearMatch){
+console.log("Year:",yearMatch[0])
+}
+
+/* MILEAGE */
+
+let mileageMatch=text.match(/(\d{2,3})k/i)
+
+if(mileageMatch){
+let miles=mileageMatch[1]*1000
+document.getElementById("mileage").value=miles
+}
+
+/* PRICE */
+
+let priceMatch=text.match(/\$([0-9,]+)/)
+
+if(priceMatch){
+let price=priceMatch[1].replace(/,/g,"")
+document.getElementById("price").value=price
+}
+
+/* MAKE + MODEL */
+
+let words=text.split(/\s+/)
+
+for(let i=0;i<words.length;i++){
+
+let word=words[i]
+
+for(let make of makes){
+
+if(word.toLowerCase()==make.toLowerCase()){
+
+let model=words[i+1] || ""
+
+console.log("Detected:",make,model)
+
+break
+
+}
+
+}
+
+}
+
+/* SEARCH LINKS */
+
+generateLinks(text)
+
+}
+
+function generateLinks(text){
+
+let query=encodeURIComponent(text)
+
+let linksHTML=`
+
+<a target="_blank" href="https://www.google.com/search?q=${query}+car+value">Google Value</a>
+
+<a target="_blank" href="https://www.kbb.com/">Kelley Blue Book</a>
+
+<a target="_blank" href="https://www.edmunds.com/">Edmunds</a>
+
+<a target="_blank" href="https://www.cargurus.com/">CarGurus</a>
+
+<a target="_blank" href="https://www.cars.com/">Cars.com</a>
+
+`
+
+document.getElementById("links").innerHTML=linksHTML
 
 }
 
@@ -186,8 +268,6 @@ return arr.reduce((a,b)=>a+b)/arr.length
 function rateDeal(){
 
 let price=Number(document.getElementById("price").value)
-
-let mileage=Number(document.getElementById("mileage").value)
 
 let condition=document.getElementById("condition").value
 
